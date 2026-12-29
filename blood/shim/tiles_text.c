@@ -349,8 +349,8 @@ int32_t tiles_show_about(void) {
         gtk_window_set_hide_on_close(g_about_window, 1);
         adw_about_window_set_application_name(g_about_window, "Tiles");
         adw_about_window_set_application_icon(g_about_window,
-            "io.github.hakergeniusz.Tiles-blood");
-        adw_about_window_set_version(g_about_window, "51.0.0-beta.1");
+            "io.github.hakergeniusz.Tiles");
+        adw_about_window_set_version(g_about_window, "51.0.0");
         adw_about_window_set_developer_name(g_about_window, "hakergeniusz");
         const char *developers[] = { "hakergeniusz", NULL };
         adw_about_window_set_developers(g_about_window, developers);

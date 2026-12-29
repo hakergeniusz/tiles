@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.hakergeniusz.Tiles-blood</id>
+  <id>io.github.hakergeniusz.Tiles</id>
   <metadata_license>MIT</metadata_license>
   <project_license>LicenseRef-MITNC-1.0</project_license>
   <name>Tiles</name>
@@ -14,15 +14,17 @@
     an on-screen dpad and a persisted best score. The Blood fork keeps the
     original MIT notices alongside its MITNC-1.0 license.</p>
   </description>
-  <launchable type="desktop-id">io.github.hakergeniusz.Tiles-blood.desktop</launchable>
+  <launchable type="desktop-id">io.github.hakergeniusz.Tiles.desktop</launchable>
   <url type="homepage">https://github.com/hakergeniusz/tiles</url>
   <url type="bugtracker">https://github.com/hakergeniusz/tiles/issues</url>
   <developer_name>hakergeniusz</developer_name>
   <releases>
-    <release version="51.0.0-beta.1" date="2026-12-29" type="development">
+    <release version="51.0.0" date="2026-12-29">
       <description>
-        <p>First Blood beta of the 2048 puzzle, porting the game engine,
-        themes, persistence and desktop UI from the Rust original.</p>
+        <p>Native Blood rewrite replaces the Rust implementation: full 2048
+        engine, slide/merge/spawn animations, Light/Sepia/Dark themes,
+        keyboard and on-screen controls, native GNOME About window and
+        Flatpak packaging.</p>
       </description>
     </release>
   </releases>

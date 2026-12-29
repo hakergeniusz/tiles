@@ -1,6 +1,6 @@
 Package {
     name: "tiles"
-    version: "0.1.0"
+    version: "51.0.0"
     entry: "tiles.main"
     deps: [
         Dep { name: "gobject", source: .Git { url: "https://github.com/nskier/blood-gtk.git", tag: "v0.4.0", path: "pkg/gobject" }, allow_ffi: true },
