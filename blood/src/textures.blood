@@ -1,0 +1,24 @@
+/// Cached Pango text textures and UI hooks for the animated board scene.
+namespace tiles
+
+pub extern service Tex {
+    fn value_texture(value: u32) -> u64 = "tiles_text_texture"
+    fn ui_setup(theme_name: std.ffi.CStr) -> i32 = "tiles_ui_setup"
+    fn show_about() -> i32 = "tiles_show_about"
+}
+
+pub fn value_texture(value: u32) -> u64 needs { Tex } {
+    Tex.value_texture(value)
+}
+
+priv fn to_cstr(s: str) -> std.ffi.CStr needs { std.mem.Arena } {
+    try { std.ffi.CStr.from_str(s)? } catch { std.Malformed { .. } => c"" }
+}
+
+pub fn ui_setup(theme_name: str) -> bool needs { Tex } {
+    provide { std.mem.Arena } { Tex.ui_setup(to_cstr(theme_name)) != 0i32 }
+}
+
+pub fn show_about() needs { Tex } {
+    let _ = Tex.show_about()
+}

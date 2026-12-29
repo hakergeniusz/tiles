@@ -1,0 +1,19 @@
+Package {
+    name: "tiles"
+    version: "0.1.0"
+    entry: "tiles.main"
+    deps: [
+        Dep { name: "gobject", source: .Git { url: "https://github.com/nskier/blood-gtk.git", tag: "v0.4.0", path: "pkg/gobject" }, allow_ffi: true },
+        Dep { name: "gtk", source: .Git { url: "https://github.com/nskier/blood-gtk.git", tag: "v0.4.0", path: "pkg/gtk" }, allow_ffi: true },
+        Dep { name: "adw", source: .Git { url: "https://github.com/nskier/blood-gtk.git", tag: "v0.4.0", path: "pkg/adw" }, allow_ffi: true },
+        Dep { name: "adw.app", source: .Git { url: "https://github.com/nskier/blood-gtk.git", tag: "v0.4.0", path: "pkg/adw.app" }, allow_ffi: true },
+    ]
+    ffi: Ffi {
+        symbols: ["tiles_*"]
+        linux: Link {
+            c_sources: ["shim/tiles_text.c"]
+            c_flags: ["-std=c23", "-O2", "-ffunction-sections", "-fdata-sections", "-fno-unwind-tables", "-fno-asynchronous-unwind-tables", "-Wall", "-Wextra", "-Werror"]
+            libs: ["adwaita-1", "gtk-4", "gobject-2.0", "glib-2.0", "pangocairo-1.0", "pango-1.0", "cairo"]
+        }
+    }
+}

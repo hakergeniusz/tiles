@@ -1,0 +1,186 @@
+/// Pure 2048 game logic, independent of the UI. Ported from src/game.rs.
+namespace tiles
+
+/// Board size (4x4 grid) and flattened cell count.
+pub const SIZE: u64 = 4u64
+pub const CELLS: u64 = 16u64
+
+/// The four possible moves.
+@derive(Copy, Eq, Show)
+pub enum Direction {
+    Up
+    Down
+    Left
+    Right
+}
+
+/// What changed on the board during a move, used to animate it.
+pub struct MoveEffect {
+    /// Tiles that changed cell: ((from_row, from_col), (to_row, to_col)).
+    pub moves: Vec<((u64, u64), (u64, u64))> = []
+    /// Cells where two tiles merged (the destination cell).
+    pub merged: Vec<(u64, u64)> = []
+    /// Score gained by the merges.
+    pub gained: u32 = 0u32
+}
+
+/// State of a single 2048 round.
+pub struct Game {
+    /// Flattened 4x4 tile values, 0 for empty cells, indexed row * 4 + col.
+    pub board: [u32; 16] = [0u32; 16]
+    /// Current score.
+    pub score: u32 = 0u32
+    /// Whether a 2048 tile has been created.
+    pub won: bool = false
+    /// Whether the player chose to keep playing after winning.
+    pub keep_playing: bool = false
+    /// Whether no further move is possible.
+    pub over: bool = false
+    /// Deterministic xorshift state for tile spawns.
+    pub rng: u64 = 0x9e3779b97f4a7c15u64
+}
+
+/// Coordinates of slot `j` of line `i` for a move towards `dir`, such that
+/// merging towards `dir` is merging towards the front of the line.
+fn coord_of(dir: Direction, i: u64, j: u64) -> (u64, u64) {
+    match dir {
+        .Left => (i, j),
+        .Right => (i, SIZE - 1u64 - j),
+        .Up => (j, i),
+        .Down => (SIZE - 1u64 - j, i),
+    }
+}
+
+fn next_rand(mut g: Game) -> u64 {
+    let x = g.rng
+    let x = x ^ (x << 13u64)
+    let x = x ^ (x >> 7u64)
+    let x = x ^ (x << 17u64)
+    g.rng = x
+    x
+}
+
+/// Start a new round with two random tiles.
+pub fn Game.new(seed: u64) -> Game {
+    let g = Game { rng: if seed == 0u64 { 0x9e3779b97f4a7c15u64 } else { seed } }
+    let _ = Game.spawn_tile(mut g)
+    let _ = Game.spawn_tile(mut g)
+    g
+}
+
+/// Place a 2 (90 %) or 4 (10 %) tile on a random empty cell and return
+/// the cell it was placed on.
+pub fn Game.spawn_tile(mut g: Game) -> Option<(u64, u64)> {
+    let empty: Vec<(u64, u64)> = []
+    let i: u64 = 0u64
+    while i < CELLS {
+        if g.board[i] == 0u32 { empty.push((i / SIZE, i % SIZE)) }
+        i += 1u64
+    }
+    if empty.is_empty() { return .None }
+    let pick = next_rand(mut g) % empty.len()
+    let value = if (next_rand(mut g) % 10u64) == 0u64 { 4u32 } else { 2u32 }
+    let (row, col) = empty[pick]
+    g.board[row * SIZE + col] = value
+    .Some((row, col))
+}
+
+/// Slide and merge every line towards `dir`, then add the merge score.
+/// Reports what moved where so the UI can animate it. Returns `None`
+/// when the move would change nothing.
+pub fn Game.move_dir_with_effects(mut g: Game, dir: Direction) -> Option<MoveEffect> {
+    let moves: Vec<((u64, u64), (u64, u64))> = []
+    let merged: Vec<(u64, u64)> = []
+    let gained = 0u32
+    let changed = false
+
+    let line: u64 = 0u64
+    while line < SIZE {
+        // Collect the non-zero tiles of the line in merge order,
+        // together with their board coordinates.
+        let tiles: Vec<(u32, (u64, u64))> = []
+        let j: u64 = 0u64
+        while j < SIZE {
+            let (row, col) = coord_of(dir, line, j)
+            let value = g.board[row * SIZE + col]
+            if value != 0u32 { tiles.push((value, (row, col))) }
+            j += 1u64
+        }
+
+        // Compact the line and merge equal neighbours once.
+        let out: [u32; 4] = [0u32; 4]
+        let read = 0u64
+        let write = 0u64
+        while read < tiles.len() {
+            let (r, c) = coord_of(dir, line, write)
+            if read + 1u64 < tiles.len() && tiles[read].0 == tiles[read + 1u64].0 {
+                let value = tiles[read].0 * 2u32
+                out[write] = value
+                gained += value
+                moves.push((tiles[read].1, (r, c)))
+                moves.push((tiles[read + 1u64].1, (r, c)))
+                merged.push((r, c))
+                read += 2u64
+            } else {
+                out[write] = tiles[read].0
+                moves.push((tiles[read].1, (r, c)))
+                read += 1u64
+            }
+            write += 1u64
+        }
+
+        // Write the line back, remembering whether anything changed.
+        let jj: u64 = 0u64
+        while jj < SIZE {
+            let (r, c) = coord_of(dir, line, jj)
+            let old = g.board[r * SIZE + c]
+            if old != out[jj] { changed = true }
+            g.board[r * SIZE + c] = out[jj]
+            jj += 1u64
+        }
+        line += 1u64
+    }
+
+    if !changed { return Option<MoveEffect>.None }
+
+    let kept: Vec<((u64, u64), (u64, u64))> = []
+    for m in moves {
+        if m.0 != m.1 { kept.push(m) }
+    }
+
+    g.score += gained
+    if !g.won {
+        let i: u64 = 0u64
+        while i < CELLS {
+            if g.board[i] == 2048u32 {
+                g.won = true
+                break
+            }
+            i += 1u64
+        }
+    }
+
+    Option<MoveEffect>.Some(MoveEffect { moves: kept, merged: merged, gained: gained })
+}
+
+/// Whether any move can still change the board.
+pub fn Game.can_move(g: Game) -> bool {
+    let row: u64 = 0u64
+    while row < SIZE {
+        let col: u64 = 0u64
+        while col < SIZE {
+            let value = g.board[row * SIZE + col]
+            if value == 0u32 { return true }
+            if row + 1u64 < SIZE && g.board[(row + 1u64) * SIZE + col] == value { return true }
+            if col + 1u64 < SIZE && g.board[row * SIZE + col + 1u64] == value { return true }
+            col += 1u64
+        }
+        row += 1u64
+    }
+    false
+}
+
+/// Whether the round is lost (no move possible).
+pub fn Game.is_game_over(g: Game) -> bool {
+    !Game.can_move(g)
+}
