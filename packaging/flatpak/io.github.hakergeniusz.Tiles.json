@@ -1,6 +1,6 @@
 {
-  "app-id": "io.github.hakergeniusz.Tiles-blood",
-  "branch": "beta",
+  "app-id": "io.github.hakergeniusz.Tiles",
+  "branch": "master",
   "runtime": "org.gnome.Platform",
   "runtime-version": "51",
   "sdk": "org.gnome.Sdk",
@@ -30,13 +30,13 @@
       "buildsystem": "simple",
       "build-commands": [
         "export PATH=\"$PWD/toolchain:$PATH\" && export BLOOD_STD_STORE=\"$PWD/toolchain/std-store\" && cd blood && blood build --release tiles.main -o tiles && install -Dm755 tiles /app/bin/tiles",
-        "install -Dm644 blood/data/io.github.hakergeniusz.Tiles-blood.desktop.in /app/share/applications/io.github.hakergeniusz.Tiles-blood.desktop",
-        "install -Dm644 blood/data/io.github.hakergeniusz.Tiles-blood.metainfo.xml /app/share/metainfo/io.github.hakergeniusz.Tiles-blood.metainfo.xml",
-        "install -Dm644 blood/data/icons/scalable/apps/io.github.hakergeniusz.Tiles-blood.svg /app/share/icons/hicolor/scalable/apps/io.github.hakergeniusz.Tiles-blood.svg",
-        "install -Dm644 LICENSE /app/share/licenses/io.github.hakergeniusz.Tiles-blood/LICENSE",
-        "install -Dm644 NOTICE /app/share/licenses/io.github.hakergeniusz.Tiles-blood/NOTICE",
-        "install -Dm644 LICENSES/original-MIT.txt /app/share/licenses/io.github.hakergeniusz.Tiles-blood/LICENSES/original-MIT.txt",
-        "install -Dm644 LICENSES/blood-gtk-MIT.txt /app/share/licenses/io.github.hakergeniusz.Tiles-blood/LICENSES/blood-gtk-MIT.txt"
+        "install -Dm644 blood/data/io.github.hakergeniusz.Tiles.desktop.in /app/share/applications/io.github.hakergeniusz.Tiles.desktop",
+        "install -Dm644 blood/data/io.github.hakergeniusz.Tiles.metainfo.xml /app/share/metainfo/io.github.hakergeniusz.Tiles.metainfo.xml",
+        "install -Dm644 blood/data/icons/scalable/apps/io.github.hakergeniusz.Tiles.svg /app/share/icons/hicolor/scalable/apps/io.github.hakergeniusz.Tiles.svg",
+        "install -Dm644 LICENSE /app/share/licenses/io.github.hakergeniusz.Tiles/LICENSE",
+        "install -Dm644 NOTICE /app/share/licenses/io.github.hakergeniusz.Tiles/NOTICE",
+        "install -Dm644 LICENSES/original-MIT.txt /app/share/licenses/io.github.hakergeniusz.Tiles/LICENSES/original-MIT.txt",
+        "install -Dm644 LICENSES/blood-gtk-MIT.txt /app/share/licenses/io.github.hakergeniusz.Tiles/LICENSES/blood-gtk-MIT.txt"
       ],
       "sources": [
         {

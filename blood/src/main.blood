@@ -3,8 +3,8 @@
 /// on-screen dpad, win/game-over overlay and About page.
 namespace tiles
 
-const BLOOD_APP_ID: str = "io.github.hakergeniusz.Tiles-blood"
-const APP_VERSION: str = "51.0.0-beta.1"
+const BLOOD_APP_ID: str = "io.github.hakergeniusz.Tiles"
+const APP_VERSION: str = "51.0.0"
 const WEBSITE_URL: str = "https://github.com/hakergeniusz/tiles"
 const ISSUE_URL: str = "https://github.com/hakergeniusz/tiles/issues"
 
