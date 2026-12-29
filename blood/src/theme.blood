@@ -1,0 +1,157 @@
+/// Color palettes and stylesheet generated from them, ported from src/theme.rs.
+namespace tiles
+
+pub const THEME_LIGHT: u8 = 0u8
+pub const THEME_SEPIA: u8 = 1u8
+pub const THEME_DARK: u8 = 2u8
+pub const DEFAULT_THEME: u8 = THEME_SEPIA
+
+pub struct Palette {
+    pub name: str = ""
+    pub label: str = ""
+    pub dark: bool = false
+    pub window_bg: str = ""
+    pub fg: str = ""
+    pub board_bg: str = ""
+    pub empty_tile: str = ""
+    pub scorebox_bg: str = ""
+    pub caption_fg: str = ""
+    pub value_fg: str = ""
+    pub button_bg: str = ""
+    pub button_hover: str = ""
+    pub button_fg: str = ""
+    pub overlay_bg: str = ""
+    pub overlay_fg: str = ""
+    pub hint_fg: str = ""
+    pub subtitle_fg: str = ""
+}
+
+pub fn palette(index: u8) -> Palette {
+    if index == THEME_LIGHT {
+        return Palette {
+            name: "light",
+            label: "Light",
+            dark: false,
+            window_bg: "#f5f5f4",
+            fg: "#474747",
+            board_bg: "#b3b3ab",
+            empty_tile: "rgba(255, 255, 255, 0.45)",
+            scorebox_bg: "#8f8f87",
+            caption_fg: "rgba(255, 255, 255, 0.7)",
+            value_fg: "#ffffff",
+            button_bg: "#6f6f67",
+            button_hover: "#5f5f58",
+            button_fg: "#ffffff",
+            overlay_bg: "rgba(245, 245, 244, 0.88)",
+            overlay_fg: "#474747",
+            hint_fg: "rgba(71, 71, 71, 0.75)",
+            subtitle_fg: "rgba(71, 71, 71, 0.8)",
+        }
+    }
+    if index == THEME_DARK {
+        return Palette {
+            name: "dark",
+            label: "Dark",
+            dark: true,
+            window_bg: "#1d1c1a",
+            fg: "#e9e4da",
+            board_bg: "#37342e",
+            empty_tile: "rgba(238, 228, 218, 0.12)",
+            scorebox_bg: "#37342e",
+            caption_fg: "rgba(238, 228, 218, 0.6)",
+            value_fg: "#eee4da",
+            button_bg: "#7f6f5f",
+            button_hover: "#8e7e6d",
+            button_fg: "#f9f6f2",
+            overlay_bg: "rgba(29, 28, 26, 0.85)",
+            overlay_fg: "#e9e4da",
+            hint_fg: "rgba(233, 228, 218, 0.65)",
+            subtitle_fg: "rgba(233, 228, 218, 0.8)",
+        }
+    }
+    Palette {
+        name: "sepia",
+        label: "Sepia",
+        dark: false,
+        window_bg: "#faf8ef",
+        fg: "#776e65",
+        board_bg: "#bbada0",
+        empty_tile: "rgba(238, 228, 218, 0.35)",
+        scorebox_bg: "#bbada0",
+        caption_fg: "#eee4da",
+        value_fg: "#ffffff",
+        button_bg: "#8f7a66",
+        button_hover: "#7e6a57",
+        button_fg: "#f9f6f2",
+        overlay_bg: "rgba(250, 248, 239, 0.9)",
+        overlay_fg: "#776e65",
+        hint_fg: "rgba(119, 110, 101, 0.75)",
+        subtitle_fg: "rgba(119, 110, 101, 0.85)",
+    }
+}
+
+pub fn theme_name(index: u8) -> str {
+    if index == THEME_LIGHT { "light" } else if index == THEME_DARK { "dark" } else { "sepia" }
+}
+
+pub fn theme_index(name: str) -> u8 {
+    if name == "light" { THEME_LIGHT } else if name == "dark" { THEME_DARK } else { DEFAULT_THEME }
+}
+
+/// Classic 2048 tile colors for a value, appended into the dynamic CSS.
+fn tile_color_rules() -> str {
+    let css: str = ""
+    css.push(".tile { border-radius: 6px; font-weight: 800; font-size: 38px; transition: background-color 100ms ease-out; }\n")
+    css.push(".tile-0 { background-color: PLACEHOLDER_EMPTY; }\n")
+    css.push(".tile-2 { background-color: #eee4da; color: #776e65; }\n")
+    css.push(".tile-4 { background-color: #ede0c8; color: #776e65; }\n")
+    css.push(".tile-8 { background-color: #f2b179; color: #f9f6f2; }\n")
+    css.push(".tile-16 { background-color: #f59563; color: #f9f6f2; }\n")
+    css.push(".tile-32 { background-color: #f67c5f; color: #f9f6f2; }\n")
+    css.push(".tile-64 { background-color: #f65e3b; color: #f9f6f2; }\n")
+    css.push(".tile-128 { background-color: #edcf72; color: #f9f6f2; }\n")
+    css.push(".tile-256 { background-color: #edcc61; color: #f9f6f2; }\n")
+    css.push(".tile-512 { background-color: #edc850; color: #f9f6f2; }\n")
+    css.push(".tile-1024 { background-color: #edc53f; color: #f9f6f2; }\n")
+    css.push(".tile-2048 { background-color: #edc22e; color: #f9f6f2; }\n")
+    css.push(".tile-super { background-color: #3c3a32; color: #f9f6f2; }\n")
+    css.push(".digits-3 { font-size: 31px; }\n")
+    css.push(".digits-4 { font-size: 25px; }\n")
+    css.push(".digits-5 { font-size: 21px; }\n")
+    css
+}
+
+/// The stylesheet for a palette (layout + tile colors).
+pub fn theme_css(index: u8) -> str {
+    let p = palette(index)
+    let rules = theme_rules(p)
+    let tiles = tile_color_rules()
+    let merged = "${rules}${tiles}"
+    let out: str = ""
+    // Replace the empty-cell placeholder with the palette's translucent cell.
+    let marker = "PLACEHOLDER_EMPTY"
+    let at = merged.find(marker) ?? return merged
+    out.push(merged[0u64..at])
+    out.push(p.empty_tile)
+    out.push(merged[at + marker.len()..merged.len()])
+    out
+}
+
+fn theme_rules(p: Palette) -> str {
+    let css: str = ""
+    css.push("window { background-color: ${p.window_bg}; color: ${p.fg}; }\n")
+    css.push("headerbar { background-color: ${p.window_bg}; color: ${p.fg}; }\n")
+    css.push(".game-title { font-size: 52px; font-weight: 800; }\n")
+    css.push(".subtitle { font-size: 14px; color: ${p.subtitle_fg}; }\n")
+    css.push(".scorebox { background-color: ${p.scorebox_bg}; border-radius: 6px; padding: 4px 20px; }\n")
+    css.push(".scorebox .caption { font-size: 11px; font-weight: bold; color: ${p.caption_fg}; }\n")
+    css.push(".scorebox .value { font-size: 20px; font-weight: bold; color: ${p.value_fg}; }\n")
+    css.push("button.new-game { background-color: ${p.button_bg}; color: ${p.button_fg}; font-weight: bold; font-size: 15px; padding: 9px 22px; border-radius: 6px; }\n")
+    css.push("button.new-game:hover { background-color: ${p.button_hover}; }\n")
+    css.push(".hint { font-size: 12px; color: ${p.hint_fg}; }\n")
+    css.push(".board { background-color: ${p.board_bg}; border-radius: 16px; padding: 12px; }\n")
+    css.push(".overlay { background-color: ${p.overlay_bg}; border-radius: 10px; padding: 24px 36px; }\n")
+    css.push(".overlay-title { font-size: 26px; font-weight: bold; color: ${p.overlay_fg}; }\n")
+    css.push(".dpad button { min-width: 52px; min-height: 40px; }\n")
+    css
+}

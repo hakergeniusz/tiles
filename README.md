@@ -17,6 +17,25 @@ merge pops.
 - GNOME-style app menu (hamburger) with an About window: logo, website,
   issue tracker, credits and the MIT license
 
+## Blood rewrite (beta)
+
+The `feat/blood-rewrite` branch contains a native Blood port of Tiles under
+`blood/`, using Blood 0.0.26 and `blood-gtk` v0.4.0 (`adw.app`). It keeps the
+same 4×4 2048 engine, Light/Sepia/Dark themes, score/best persistence,
+keyboard and on-screen controls, win/game-over overlays and About page.
+
+```sh
+cd blood
+blood pkg lock
+blood test --release
+blood build --release tiles.main -o tiles
+./tiles
+```
+
+The Blood Flatpak manifest is
+`packaging/flatpak/io.github.hakergeniusz.Tiles-blood.json` (app id
+`io.github.hakergeniusz.Tiles-blood`, branch `beta`).
+
 ## Build from source
 
 Dependencies: a Rust toolchain (1.85+), `glib-compile-resources` (glib2 /
@@ -68,4 +87,7 @@ hicolor icon and the AppStream metainfo.
 
 ## License
 
-Distributed under the [MIT license](./LICENSE).
+The original Tiles code is distributed under the MIT license; its notice is
+preserved in `NOTICE` and `LICENSES/original-MIT.txt`. The Blood rewrite fork
+is licensed under **MITNC-1.0** (see `LICENSE`), with the `blood-gtk` MIT
+notice preserved in `LICENSES/blood-gtk-MIT.txt`.

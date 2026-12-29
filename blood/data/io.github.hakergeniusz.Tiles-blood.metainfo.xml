@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.hakergeniusz.Tiles-blood</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MITNC-1.0</project_license>
+  <name>Tiles</name>
+  <summary>The classic 2048 puzzle for Linux desktops</summary>
+  <description>
+    <p>Tiles is the classic 2048 puzzle as a native Linux desktop app,
+    rewritten in Blood with GTK4 and libadwaita. Slide tiles with the
+    keyboard or the on-screen controls to merge equal numbers and reach
+    the 2048 tile.</p>
+    <p>It ships Light, Sepia and Dark color modes, a GNOME-style About page,
+    an on-screen dpad and a persisted best score. The Blood fork keeps the
+    original MIT notices alongside its MITNC-1.0 license.</p>
+  </description>
+  <launchable type="desktop-id">io.github.hakergeniusz.Tiles-blood.desktop</launchable>
+  <url type="homepage">https://github.com/hakergeniusz/tiles</url>
+  <url type="bugtracker">https://github.com/hakergeniusz/tiles/issues</url>
+  <developer_name>hakergeniusz</developer_name>
+  <releases>
+    <release version="51.0.0-beta.1" date="2026-12-29" type="development">
+      <description>
+        <p>First Blood beta of the 2048 puzzle, porting the game engine,
+        themes, persistence and desktop UI from the Rust original.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>tiles</binary>
+  </provides>
+</component>
