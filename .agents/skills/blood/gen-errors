@@ -10,7 +10,7 @@
 # declares, is reported on stderr and exits 1 so the page cannot drift from the compiler silently.
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
-repo="$(cd "$here/../.." && pwd)"
+repo="${BLOOD_SOURCE_ROOT:-$(cd "$here/../.." && pwd)}"
 codes="$repo/compiler/ir/codes.blood"
 [ -f "$codes" ] || { echo "gen-errors: no $codes" >&2; exit 2; }
 

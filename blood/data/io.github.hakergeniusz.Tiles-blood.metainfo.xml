@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>io.github.hakergeniusz.Tiles-blood</id>
   <metadata_license>MIT</metadata_license>
-  <project_license>MITNC-1.0</project_license>
+  <project_license>LicenseRef-MITNC-1.0</project_license>
   <name>Tiles</name>
   <summary>The classic 2048 puzzle for Linux desktops</summary>
   <description>

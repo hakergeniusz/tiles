@@ -3,6 +3,10 @@ SPDX-License-Identifier: LicenseRef-MITNC-1.0
 
 Copyright (c) 2026 The Shop
 
+This license applies to the Blood rewrite under blood/. The original Rust
+implementation and blood-gtk remain under the MIT License; see NOTICE and
+LICENSES/.
+
 Permission is hereby granted, free of charge, to any person or entity —
 EXCEPT any Excluded Party defined below — obtaining a copy of this
 software, source code, research, prose, documentation, benchmarks,

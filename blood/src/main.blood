@@ -45,6 +45,7 @@ pub struct State {
     pub anim_old: [u32; 16] = [0u32; 16]
     pub anim_final: [u32; 16] = [0u32; 16]
     pub anim_rev: u64 = 1u64
+    pub ui_ready: bool = false
 }
 
 @derive(Eq, Show)
@@ -332,14 +333,14 @@ priv fn draw_board(mut v: adw.app.View<Msg>, s: State) needs { Tex } {
     }
 }
 
-priv fn draw_overlay(mut v: adw.app.View<Msg>, s: State) {
+priv fn draw_overlay(mut v: adw.app.View<Msg>, s: State, visible: bool) {
     let won = s.game.won && !s.game.keep_playing
     let title = if won { "You win! 🎉" } else { "Game over!" }
     v.vbox("overlay_box", 14i32) { mut v =>
+        v.visible(visible)
         v.css("overlay")
-        v.size_request(400i32, 400i32)
+        v.css("tiles-overlay-panel")
         v.align(.Center, .Center)
-        v.spacer()
         v.label("overlay_title", title)
         v.css("overlay-title")
         v.hbox("overlay_buttons", 10i32) { mut v =>
@@ -350,7 +351,15 @@ priv fn draw_overlay(mut v: adw.app.View<Msg>, s: State) {
             }
             v.button("retry_btn", "New game", .NewGame)
         }
-        v.spacer()
+    }
+}
+
+priv fn draw_board_layer(mut v: adw.app.View<Msg>, s: State) needs { Tex } {
+    let visible = show_overlay(s) && !s.anim_active
+    v.vbox("board_layer", 0i32) { mut v =>
+        v.css("tiles-board-layer")
+        draw_board(mut v, s)
+        draw_overlay(mut v, s, visible)
     }
 }
 
@@ -386,11 +395,7 @@ priv fn draw_game(mut v: adw.app.View<Msg>, s: State) needs { Tex } {
             v.xalign(1.0f32)
         }
 
-        if show_overlay(s) && !s.anim_active {
-            draw_overlay(mut v, s)
-        } else {
-            draw_board(mut v, s)
-        }
+        draw_board_layer(mut v, s)
 
         v.hbox("dpad", 6i32) { mut v =>
             v.align(.Center, .Center)
@@ -471,11 +476,12 @@ pub fn draw(s: State, mut v: adw.app.View<Msg>) needs { Tex } {
         return
     }
 
-    v.toolbar_view("game_tv", "", "") { mut v =>
+    v.toolbar_view("game_tv", "Tiles", "") { mut v =>
         v.header_end { mut v =>
             v.menu_button("main_menu", "open-menu-symbolic", "Main menu", MENU_ITEMS[..], { act =>
                 .Menu { action: act.clone() }
             })
+            v.css("tiles-main-menu")
         }
         draw_game(mut v, s)
     }
@@ -529,6 +535,9 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: adw.app.Cmds<Msg>)
         }
         .Back => s.view = 0u8
         .FrameTick { frame_us } => {
+            if !s.ui_ready {
+                if ui_setup(theme_name(s.theme)) { s.ui_ready = true }
+            }
             if s.anim_active {
                 if s.anim_last_us == 0i64 {
                     s.anim_last_us = frame_us

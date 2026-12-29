@@ -2,7 +2,7 @@ Package {
     name: "skill_plain_gtk"
     entry: "skill_plain_gtk.main"
     deps: [
-        Dep { name: "gobject", allow_ffi: true },
-        Dep { name: "gtk", allow_ffi: true },
+        Dep { name: "gobject", source: .Git { url: "https://github.com/nskier/blood-gtk.git", tag: "v0.4.0", path: "pkg/gobject" }, allow_ffi: true },
+        Dep { name: "gtk", source: .Git { url: "https://github.com/nskier/blood-gtk.git", tag: "v0.4.0", path: "pkg/gtk" }, allow_ffi: true },
     ]
 }

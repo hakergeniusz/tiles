@@ -22,8 +22,7 @@
 # so this record cannot drift from the compiler.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd -P)"
-repo="$(cd "$here/../.." && pwd -P)"
-prefix="${here#"$repo"/}"
+repo="${BLOOD_SOURCE_ROOT:-$(cd "$here/../.." && pwd -P)}"
 blood="${BLOOD:-blood}"
 
 mode=sweep
@@ -67,8 +66,8 @@ if [[ "$mode" == idioms ]]; then
   expected=(idioms.blood)
 fi
 
-examples_src="$repo/$prefix/examples"
-[[ -d "$repo/std" ]] || die "missing std tree: $repo/std"
+examples_src="$here/examples"
+[[ -d "$repo/std" ]] || die "missing std tree: $repo/std (set BLOOD_SOURCE_ROOT to a Blood compiler checkout)"
 [[ -d "$repo/pkg/abi" ]] || die "missing abi package: $repo/pkg/abi"
 [[ -d "$examples_src" ]] || die "missing examples: $examples_src"
 
@@ -100,7 +99,7 @@ cd "$snapshot"
 b() { "$blood" --db "$scratch_db" "$@"; }
 
 for rel in "${expected[@]}"; do
-  [[ -f "$snapshot/examples/src/$rel" ]] || die "missing example: $prefix/examples/$rel"
+  [[ -f "$snapshot/examples/src/$rel" ]] || die "missing example: $examples_src/$rel"
 done
 if [[ "$mode" == idioms ]]; then
   examples=(idioms.blood)
