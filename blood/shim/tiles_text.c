@@ -74,6 +74,21 @@ extern void gtk_box_remove(gpointer box, gpointer child);
 extern void gtk_box_insert_child_after(gpointer box, gpointer child, gpointer sibling);
 extern void gtk_menu_button_set_menu_model(gpointer button, gpointer menu_model);
 extern void gtk_label_set_ellipsize(gpointer label, int mode);
+extern void gtk_window_set_transient_for(gpointer window, gpointer parent);
+extern void gtk_window_set_modal(gpointer window, int modal);
+extern void gtk_window_set_hide_on_close(gpointer window, int hide);
+extern void gtk_window_present(gpointer window);
+extern gpointer adw_about_window_new(void);
+extern void adw_about_window_set_application_name(gpointer self, const char *name);
+extern void adw_about_window_set_application_icon(gpointer self, const char *icon);
+extern void adw_about_window_set_version(gpointer self, const char *version);
+extern void adw_about_window_set_developer_name(gpointer self, const char *name);
+extern void adw_about_window_set_developers(gpointer self, const char * const *developers);
+extern void adw_about_window_set_website(gpointer self, const char *website);
+extern void adw_about_window_set_issue_url(gpointer self, const char *url);
+extern void adw_about_window_set_copyright(gpointer self, const char *copyright);
+extern void adw_about_window_set_license_type(gpointer self, int license_type);
+extern void adw_about_window_set_license(gpointer self, const char *license);
 extern gpointer g_menu_new(void);
 extern gpointer g_menu_item_new(const char *label, const char *detailed_action);
 extern void g_menu_item_set_action_and_target_value(gpointer item, const char *action, gpointer target);
@@ -209,6 +224,9 @@ static void on_theme_action_activate(gpointer action, gpointer parameter, gpoint
     (void)g_action_group_activate_action(ctx->app, target, NULL);
 }
 
+static gpointer g_main_window = NULL;
+static gpointer g_about_window = NULL;
+
 static gpointer find_widget_by_class(gpointer widget, const char *css_class) {
     if (!widget) return NULL;
     if (gtk_widget_has_css_class(widget, css_class)) return widget;
@@ -312,9 +330,38 @@ int32_t tiles_ui_setup(const char *theme_name) {
     gpointer menu_button = find_widget_by_class(win, "tiles-main-menu");
     gpointer hint = find_widget_by_class(win, "hint");
     if (!menu_button) return 0;
+    g_main_window = win;
     if (!wrap_board_overlay(layer)) return 0;
     install_header_menu(win, menu_button, theme_name);
     if (hint) gtk_label_set_ellipsize(hint, 3 /* PANGO_ELLIPSIZE_END */);
     done = 1;
+    return 1;
+}
+
+
+int32_t tiles_show_about(void) {
+    if (!g_about_window) {
+        g_about_window = adw_about_window_new();
+        if (!g_about_window) return 0;
+        g_object_ref_sink(g_about_window);
+        if (g_main_window) gtk_window_set_transient_for(g_about_window, g_main_window);
+        gtk_window_set_modal(g_about_window, 1);
+        gtk_window_set_hide_on_close(g_about_window, 1);
+        adw_about_window_set_application_name(g_about_window, "Tiles");
+        adw_about_window_set_application_icon(g_about_window,
+            "io.github.hakergeniusz.Tiles-blood");
+        adw_about_window_set_version(g_about_window, "51.0.0-beta.1");
+        adw_about_window_set_developer_name(g_about_window, "hakergeniusz");
+        const char *developers[] = { "hakergeniusz", NULL };
+        adw_about_window_set_developers(g_about_window, developers);
+        adw_about_window_set_website(g_about_window, "https://github.com/hakergeniusz/tiles");
+        adw_about_window_set_issue_url(g_about_window,
+            "https://github.com/hakergeniusz/tiles/issues");
+        adw_about_window_set_copyright(g_about_window, "© 2026 hakergeniusz");
+        adw_about_window_set_license_type(g_about_window, 1 /* GTK_LICENSE_CUSTOM */);
+        adw_about_window_set_license(g_about_window,
+            "MITNC-1.0 (MIT + NO CLAUDE)\n\nOriginal MIT notices preserved in NOTICE and LICENSES/.");
+    }
+    gtk_window_present(g_about_window);
     return 1;
 }

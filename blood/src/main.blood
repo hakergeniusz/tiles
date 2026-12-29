@@ -35,7 +35,6 @@ pub struct State {
     pub game: Game = Game {}
     pub best: u32 = 0u32
     pub theme: u8 = DEFAULT_THEME
-    pub view: u8 = 0u8
     pub anim_active: bool = false
     pub anim_elapsed_ms: f64 = 0.0f64
     pub anim_last_us: i64 = 0i64
@@ -54,7 +53,6 @@ pub enum Msg {
     NewGame
     KeepGoing
     Menu { action: str }
-    Back
     FrameTick { frame_us: i64 }
     Noop
 }
@@ -175,7 +173,6 @@ priv fn play_move_anim(mut s: State, old_board: [u32; 16], eff: MoveEffect, spaw
 }
 
 priv fn do_move(mut s: State, dir: Direction) needs { std.sys.Env, std.sys.Fs } {
-    if s.view != 0u8 { return }
     if s.game.over || (s.game.won && !s.game.keep_playing) { return }
     finish_anim(mut s)
     let old_board = s.game.board
@@ -416,43 +413,6 @@ priv fn draw_game(mut v: adw.app.View<Msg>, s: State) needs { Tex } {
     }
 }
 
-priv fn draw_about(mut v: adw.app.View<Msg>, s: State) {
-    v.vbox("about_body", 12i32) { mut v =>
-        v.margin_all(24i32)
-        v.expand(.Both)
-        v.clamp("about_clamp", 520i32) { mut v =>
-            v.vbox("about_inner", 12i32) { mut v =>
-                v.vbox("about_head", 8i32) { mut v =>
-                    v.align(.Center, .Center)
-                    v.image("about_icon", BLOOD_APP_ID, 96i32)
-                    v.label("about_name", "Tiles")
-                    v.css("title-1")
-                    v.label("about_summary", "The classic 2048 puzzle for Linux desktops")
-                    v.css("dim-label")
-                    v.label("about_version", "Version ${APP_VERSION} (Blood beta)")
-                    v.css("dim-label")
-                    v.label("about_desc", "Slide tiles with the keyboard or on-screen controls to merge equal numbers and reach the 2048 tile.")
-                    v.css("dim-label")
-                    v.wrap(true)
-                    v.xalign(0.5f32)
-                }
-                v.listbox_static("about_list", .None) { mut v =>
-                    v.kv_row("Developer", "", "hakergeniusz")
-                    v.kv_row("Website", "", WEBSITE_URL)
-                    v.kv_row("Issue Tracker", "", ISSUE_URL)
-                    v.kv_row("Current color mode", "", palette(s.theme).label)
-                }
-                v.css("boxed-list")
-                v.label("about_license", "Tiles Blood fork is licensed under MITNC-1.0; the original MIT and blood-gtk MIT notices are preserved in NOTICE and LICENSES/.")
-                v.css("dim-label")
-                v.css("caption")
-                v.wrap(true)
-                v.xalign(0.5f32)
-            }
-        }
-    }
-}
-
 pub fn draw(s: State, mut v: adw.app.View<Msg>) needs { Tex } {
     v.on_tick(s.anim_active, { us => .FrameTick { frame_us: us } })
     v.shortcut("left_arrow", "Left", .Move { dir: .Left })
@@ -467,14 +427,6 @@ pub fn draw(s: State, mut v: adw.app.View<Msg>) needs { Tex } {
     v.shortcut("down_arrow", "Down", .Move { dir: .Down })
     v.shortcut("down_s", "s", .Move { dir: .Down })
     v.shortcut("down_j", "j", .Move { dir: .Down })
-
-    if s.view == 1u8 {
-        v.toolbar_view("about_tv", "About Tiles", "") { mut v =>
-            v.header_button_start("about_back", "go-previous-symbolic", "Back", .Back)
-            draw_about(mut v, s)
-        }
-        return
-    }
 
     v.toolbar_view("game_tv", "Tiles", "") { mut v =>
         v.header_end { mut v =>
@@ -495,7 +447,6 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: adw.app.Cmds<Msg>)
             finish_anim(mut s)
             let seed = std.perf.now_ns() ^ 0x9e3779b97f4a7c15u64
             s.game = Game.new(seed)
-            if s.view == 1u8 { s.view = 0u8 }
             let board = s.game.board
             s.anim_old = board
             s.anim_final = board
@@ -530,10 +481,9 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: adw.app.Cmds<Msg>)
                 s.anim_rev += 1u64
                 cmds.set_color_scheme(adw.ColorScheme.ForceDark)
             } else if action == "about" {
-                s.view = 1u8
+                show_about()
             }
         }
-        .Back => s.view = 0u8
         .FrameTick { frame_us } => {
             if !s.ui_ready {
                 if ui_setup(theme_name(s.theme)) { s.ui_ready = true }
