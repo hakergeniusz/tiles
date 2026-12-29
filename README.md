@@ -23,6 +23,8 @@ The `feat/blood-rewrite` branch contains a native Blood port of Tiles under
 `blood/`, using Blood 0.0.26 and `blood-gtk` v0.4.0 (`adw.app`). It keeps the
 same 4×4 2048 engine, Light/Sepia/Dark themes, score/best persistence,
 keyboard and on-screen controls, win/game-over overlays and About page.
+Tiles slide over ~110 ms and merged or spawned tiles pop over ~190 ms,
+rendered as a GPU scene with cached Pango text textures and frame-clock ticks.
 
 ```sh
 cd blood

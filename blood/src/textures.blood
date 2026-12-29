@@ -1,0 +1,10 @@
+/// Cached Pango text textures for the animated board scene.
+namespace tiles
+
+pub extern service Tex {
+    fn value_texture(value: u32) -> u64 = "tiles_text_texture"
+}
+
+pub fn value_texture(value: u32) -> u64 needs { Tex } {
+    Tex.value_texture(value)
+}

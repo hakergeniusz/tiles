@@ -155,3 +155,43 @@ fn theme_rules(p: Palette) -> str {
     css.push(".dpad button { min-width: 52px; min-height: 40px; }\n")
     css
 }
+
+/// Board background color for a palette, used by the GPU scene.
+pub fn board_rgba(index: u8) -> gtk.Rgba {
+    if index == THEME_LIGHT {
+        gtk.Rgba.rgb_u8(179u8, 179u8, 171u8, 1.0f32)
+    } else if index == THEME_DARK {
+        gtk.Rgba.rgb_u8(55u8, 52u8, 46u8, 1.0f32)
+    } else {
+        gtk.Rgba.rgb_u8(187u8, 173u8, 160u8, 1.0f32)
+    }
+}
+
+/// Empty cell color for a palette, used by the GPU scene.
+pub fn empty_rgba(index: u8) -> gtk.Rgba {
+    if index == THEME_LIGHT {
+        gtk.Rgba.rgb_u8(255u8, 255u8, 255u8, 0.45f32)
+    } else if index == THEME_DARK {
+        gtk.Rgba.rgb_u8(238u8, 228u8, 218u8, 0.12f32)
+    } else {
+        gtk.Rgba.rgb_u8(238u8, 228u8, 218u8, 0.35f32)
+    }
+}
+
+/// Classic 2048 tile background color for a value.
+pub fn tile_bg_rgba(value: u32) -> gtk.Rgba {
+    match value {
+        2u32 => gtk.Rgba.rgb_u8(238u8, 228u8, 218u8, 1.0f32)
+        4u32 => gtk.Rgba.rgb_u8(237u8, 224u8, 200u8, 1.0f32)
+        8u32 => gtk.Rgba.rgb_u8(242u8, 177u8, 121u8, 1.0f32)
+        16u32 => gtk.Rgba.rgb_u8(245u8, 149u8, 99u8, 1.0f32)
+        32u32 => gtk.Rgba.rgb_u8(246u8, 124u8, 95u8, 1.0f32)
+        64u32 => gtk.Rgba.rgb_u8(246u8, 94u8, 59u8, 1.0f32)
+        128u32 => gtk.Rgba.rgb_u8(237u8, 207u8, 114u8, 1.0f32)
+        256u32 => gtk.Rgba.rgb_u8(237u8, 204u8, 97u8, 1.0f32)
+        512u32 => gtk.Rgba.rgb_u8(237u8, 200u8, 80u8, 1.0f32)
+        1024u32 => gtk.Rgba.rgb_u8(237u8, 197u8, 63u8, 1.0f32)
+        2048u32 => gtk.Rgba.rgb_u8(237u8, 194u8, 46u8, 1.0f32)
+        _ => gtk.Rgba.rgb_u8(60u8, 58u8, 50u8, 1.0f32)
+    }
+}

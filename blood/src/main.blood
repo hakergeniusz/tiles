@@ -8,6 +8,13 @@ const APP_VERSION: str = "51.0.0-beta.1"
 const WEBSITE_URL: str = "https://github.com/hakergeniusz/tiles"
 const ISSUE_URL: str = "https://github.com/hakergeniusz/tiles/issues"
 
+const BOARD_PX: i32 = 400i32
+const BOARD_SIZE_F: f64 = 400.0f64
+const BOARD_GAP: f64 = 10.0f64
+const BOARD_CELL: f64 = 87.5f64
+const BOARD_STEP: f64 = 97.5f64
+const BOARD_RADIUS: f64 = 16.666666f64
+
 const MENU_ITEMS: [adw.app.MenuItem; 4] = [
     adw.app.MenuItem { label: "Light", action: "theme_light", accel: "" },
     adw.app.MenuItem { label: "Sepia", action: "theme_sepia", accel: "" },
@@ -15,11 +22,29 @@ const MENU_ITEMS: [adw.app.MenuItem; 4] = [
     adw.app.MenuItem { label: "About Tiles", action: "about", accel: "" },
 ]
 
+fn zero_cell() -> (u64, u64) { (0u64, 0u64) }
+
+@derive(Copy)
+pub struct SlideTile {
+    pub value: u32 = 0u32
+    pub from: (u64, u64) = zero_cell()
+    pub to: (u64, u64) = zero_cell()
+}
+
 pub struct State {
     pub game: Game = Game {}
     pub best: u32 = 0u32
     pub theme: u8 = DEFAULT_THEME
     pub view: u8 = 0u8
+    pub anim_active: bool = false
+    pub anim_elapsed_ms: f64 = 0.0f64
+    pub anim_last_us: i64 = 0i64
+    pub anim_slides: Vec<SlideTile> = []
+    pub anim_merged: Vec<(u64, u64)> = []
+    pub anim_spawns: Vec<(u64, u64)> = []
+    pub anim_old: [u32; 16] = [0u32; 16]
+    pub anim_final: [u32; 16] = [0u32; 16]
+    pub anim_rev: u64 = 1u64
 }
 
 @derive(Eq, Show)
@@ -29,6 +54,7 @@ pub enum Msg {
     KeepGoing
     Menu { action: str }
     Back
+    FrameTick { frame_us: i64 }
     Noop
 }
 
@@ -82,6 +108,14 @@ pub fn State.init() -> State needs { std.sys.Env, std.sys.Fs } {
     s.theme = load_theme()
     let seed = std.perf.now_ns() ^ 0x9e3779b97f4a7c15u64
     s.game = Game.new(seed)
+    let board = s.game.board
+    s.anim_old = board
+    s.anim_final = board
+    s.anim_spawns = occupied_cells(s.game)
+    s.anim_active = true
+    s.anim_elapsed_ms = 0.0f64
+    s.anim_last_us = 0i64
+    s.anim_rev += 1u64
     s
 }
 
@@ -89,31 +123,194 @@ priv fn show_overlay(s: State) -> bool {
     (s.game.won && !s.game.keep_playing) || s.game.over
 }
 
-priv fn tile_class(value: u32) -> str {
-    if value == 0u32 { return "tile-0" }
-    if value <= 2048u32 { return "tile-${value}" }
-    "tile-super"
+priv fn occupied_cells(g: Game) -> Vec<(u64, u64)> {
+    let cells: Vec<(u64, u64)> = []
+    let i: u64 = 0u64
+    while i < CELLS {
+        if g.board[i] != 0u32 { cells.push((i / SIZE, i % SIZE)) }
+        i += 1u64
+    }
+    cells
 }
 
-priv fn digit_class(value: u32) -> str {
-    if value >= 10000u32 { "digits-5" } else if value >= 1000u32 { "digits-4" } else if value >= 100u32 { "digits-3" } else { "" }
+priv fn finish_anim(mut s: State) {
+    if !s.anim_active { return }
+    s.anim_active = false
+    s.anim_elapsed_ms = 0.0f64
+    s.anim_last_us = 0i64
+    s.anim_slides.clear()
+    s.anim_merged.clear()
+    s.anim_spawns.clear()
+    s.anim_rev += 1u64
+}
+
+priv fn play_move_anim(mut s: State, old_board: [u32; 16], eff: MoveEffect, spawn: Option<(u64, u64)>, final_board: [u32; 16]) {
+    s.anim_slides.clear()
+    let i: u64 = 0u64
+    while i < eff.moves.len() {
+        let from = eff.moves[i].0
+        let to = eff.moves[i].1
+        let value = old_board[from.0 * SIZE + from.1]
+        s.anim_slides.push(SlideTile { value, from, to })
+        i += 1u64
+    }
+    s.anim_merged.clear()
+    let j: u64 = 0u64
+    while j < eff.merged.len() {
+        s.anim_merged.push(eff.merged[j])
+        j += 1u64
+    }
+    s.anim_spawns.clear()
+    match spawn {
+        .Some(cell) => s.anim_spawns.push(cell)
+        .None => ()
+    }
+    s.anim_old = old_board
+    s.anim_final = final_board
+    s.anim_active = true
+    s.anim_elapsed_ms = 0.0f64
+    s.anim_last_us = 0i64
+    s.anim_rev += 1u64
 }
 
 priv fn do_move(mut s: State, dir: Direction) needs { std.sys.Env, std.sys.Fs } {
     if s.view != 0u8 { return }
     if s.game.over || (s.game.won && !s.game.keep_playing) { return }
+    finish_anim(mut s)
+    let old_board = s.game.board
     match Game.move_dir_with_effects(mut s.game, dir) {
         .None => ()
         .Some(eff) => {
-            let _ = eff
-            let _ = Game.spawn_tile(mut s.game)
+            let spawn = Game.spawn_tile(mut s.game)
             s.game.over = Game.is_game_over(s.game)
+            let final_board = s.game.board
+            play_move_anim(mut s, old_board, eff, spawn, final_board)
             if s.game.score > s.best {
                 s.best = s.game.score
                 let _ = save_best(s.best)
             }
         }
     }
+}
+
+fn cell_x(col: u64) -> f64 { BOARD_GAP + col.to_f64() * BOARD_STEP }
+fn cell_y(row: u64) -> f64 { BOARD_GAP + row.to_f64() * BOARD_STEP }
+
+priv fn contains_cell(cells: Vec<(u64, u64)>, row: u64, col: u64) -> bool {
+    let i: u64 = 0u64
+    while i < cells.len() {
+        if cells[i].0 == row && cells[i].1 == col { return true }
+        i += 1u64
+    }
+    false
+}
+
+priv fn is_slide_source(s: State, row: u64, col: u64) -> bool {
+    let i: u64 = 0u64
+    while i < s.anim_slides.len() {
+        if s.anim_slides[i].from.0 == row && s.anim_slides[i].from.1 == col { return true }
+        i += 1u64
+    }
+    false
+}
+
+priv fn scene_fill_rounded(mut d: gtk.SceneDraw, x: f64, y: f64, w: f64, h: f64, radius: f64, color: gtk.Rgba) {
+    if w <= 0.0f64 || h <= 0.0f64 { return }
+    d.push_rounded_clip(x.to_f32(), y.to_f32(), w.to_f32(), h.to_f32(), radius.to_f32())
+    d.fill_rect(x.to_f32(), y.to_f32(), w.to_f32(), h.to_f32(), color)
+    d.pop()
+}
+
+priv fn draw_scene_tile(mut d: gtk.SceneDraw, x: f64, y: f64, cell: f64, value: u32, scale: f64, alpha: f64) needs { Tex } {
+    let size = cell * scale
+    let off = (cell - size) / 2.0f64
+    let tx = x + off
+    let ty = y + off
+    d.push_opacity(alpha.to_f32())
+    scene_fill_rounded(mut d, tx, ty, size, size, cell * 0.12f64 * scale, tile_bg_rgba(value))
+    let tex = value_texture(value)
+    if tex != 0u64 {
+        let h = gobject.Handle.from_raw(tex)
+        d.draw_texture(h, tx.to_f32(), ty.to_f32(), size.to_f32(), size.to_f32())
+    }
+    d.pop()
+}
+
+priv fn draw_board_scene(s: State) -> gtk.SceneDraw needs { Tex } {
+    let d = gtk.SceneDraw.new(128u64, 8u64)
+    scene_fill_rounded(mut d, 0.0f64, 0.0f64, BOARD_SIZE_F, BOARD_SIZE_F, BOARD_RADIUS, board_rgba(s.theme))
+    let empty = empty_rgba(s.theme)
+    let row: u64 = 0u64
+    while row < SIZE {
+        let col: u64 = 0u64
+        while col < SIZE {
+            scene_fill_rounded(mut d, cell_x(col), cell_y(row), BOARD_CELL, BOARD_CELL, BOARD_CELL * 0.12f64, empty)
+            col += 1u64
+        }
+        row += 1u64
+    }
+
+    let t_slide = if s.anim_active && s.anim_slides.len() > 0u64 {
+        slide_progress(s.anim_elapsed_ms)
+    } else {
+        1.0f64
+    }
+    let t_pop = if s.anim_active { pop_progress(s.anim_elapsed_ms) } else { 1.0f64 }
+
+    if t_slide < 1.0f64 {
+        // Slide phase: the old board, with the moved tiles interpolated.
+        let r: u64 = 0u64
+        while r < SIZE {
+            let c: u64 = 0u64
+            while c < SIZE {
+                let value = s.anim_old[r * SIZE + c]
+                if value != 0u32 && !is_slide_source(s, r, c) {
+                    draw_scene_tile(mut d, cell_x(c), cell_y(r), BOARD_CELL, value, 1.0f64, 1.0f64)
+                }
+                c += 1u64
+            }
+            r += 1u64
+        }
+        let t = ease(t_slide)
+        let i: u64 = 0u64
+        while i < s.anim_slides.len() {
+            let st = s.anim_slides[i]
+            let fx = cell_x(st.from.1)
+            let fy = cell_y(st.from.0)
+            let tx = cell_x(st.to.1)
+            let ty = cell_y(st.to.0)
+            let x = fx + (tx - fx) * t
+            let y = fy + (ty - fy) * t
+            draw_scene_tile(mut d, x, y, BOARD_CELL, st.value, 1.0f64, 1.0f64)
+            i += 1u64
+        }
+    } else {
+        // Settled or pop phase: the final board.
+        let board = if s.anim_active { s.anim_final } else { s.game.board }
+        let r: u64 = 0u64
+        while r < SIZE {
+            let c: u64 = 0u64
+            while c < SIZE {
+                let value = board[r * SIZE + c]
+                if value != 0u32 {
+                    let scale = 1.0f64
+                    let alpha = 1.0f64
+                    if s.anim_active {
+                        if contains_cell(s.anim_merged, r, c) {
+                            scale = merge_scale(t_pop)
+                        } else if contains_cell(s.anim_spawns, r, c) {
+                            scale = spawn_scale(t_pop)
+                            alpha = spawn_alpha(t_pop)
+                        }
+                    }
+                    draw_scene_tile(mut d, cell_x(c), cell_y(r), BOARD_CELL, value, scale, alpha)
+                }
+                c += 1u64
+            }
+            r += 1u64
+        }
+    }
+    d
 }
 
 priv fn draw_score_pill(mut v: adw.app.View<Msg>, key: str, caption: str, value: str) {
@@ -127,29 +324,11 @@ priv fn draw_score_pill(mut v: adw.app.View<Msg>, key: str, caption: str, value:
     }
 }
 
-priv fn draw_board_tiles(mut v: adw.app.View<Msg>, s: State) {
-    v.vbox("board", 8i32) { mut v =>
-        v.css("board")
+priv fn draw_board(mut v: adw.app.View<Msg>, s: State) needs { Tex } {
+    v.vbox("board", 0i32) { mut v =>
         v.align(.Center, .Center)
-        let row: u64 = 0u64
-        while row < SIZE {
-            v.hbox("board_row_${row}", 8i32) { mut v =>
-                let col: u64 = 0u64
-                while col < SIZE {
-                    let value = s.game.board[row * SIZE + col]
-                    let txt = if value == 0u32 { "" } else { "${value}" }
-                    v.label("tile_${row}_${col}", txt)
-                    v.css("tile")
-                    v.css(tile_class(value))
-                    let dc = digit_class(value)
-                    if !dc.is_empty() { v.css(dc) }
-                    v.size_request(88i32, 88i32)
-                    v.align(.Fill, .Fill)
-                    col += 1u64
-                }
-            }
-            row += 1u64
-        }
+        let scene = draw_board_scene(s)
+        v.scene("board_scene", BOARD_PX, BOARD_PX, scene, s.anim_rev)
     }
 }
 
@@ -175,7 +354,7 @@ priv fn draw_overlay(mut v: adw.app.View<Msg>, s: State) {
     }
 }
 
-priv fn draw_game(mut v: adw.app.View<Msg>, s: State) {
+priv fn draw_game(mut v: adw.app.View<Msg>, s: State) needs { Tex } {
     v.vbox("page", 16i32) { mut v =>
         v.margins(10i32, 16i32, 18i32, 18i32)
         v.expand(.Vertical)
@@ -207,10 +386,10 @@ priv fn draw_game(mut v: adw.app.View<Msg>, s: State) {
             v.xalign(1.0f32)
         }
 
-        if show_overlay(s) {
+        if show_overlay(s) && !s.anim_active {
             draw_overlay(mut v, s)
         } else {
-            draw_board_tiles(mut v, s)
+            draw_board(mut v, s)
         }
 
         v.hbox("dpad", 6i32) { mut v =>
@@ -269,7 +448,8 @@ priv fn draw_about(mut v: adw.app.View<Msg>, s: State) {
     }
 }
 
-pub fn draw(s: State, mut v: adw.app.View<Msg>) {
+pub fn draw(s: State, mut v: adw.app.View<Msg>) needs { Tex } {
+    v.on_tick(s.anim_active, { us => .FrameTick { frame_us: us } })
     v.shortcut("left_arrow", "Left", .Move { dir: .Left })
     v.shortcut("left_a", "a", .Move { dir: .Left })
     v.shortcut("left_h", "h", .Move { dir: .Left })
@@ -302,13 +482,24 @@ pub fn draw(s: State, mut v: adw.app.View<Msg>) {
 }
 
 pub fn on(mut s: State, move msg: Msg, mut cmds: adw.app.Cmds<Msg>)
-    needs { gtk.Sys, std.sys.Env, std.sys.Fs } {
+    needs { gtk.Sys, std.sys.Env, std.sys.Fs, Tex } {
     match move msg {
         .Move { dir } => do_move(mut s, dir)
         .NewGame => {
+            finish_anim(mut s)
             let seed = std.perf.now_ns() ^ 0x9e3779b97f4a7c15u64
             s.game = Game.new(seed)
             if s.view == 1u8 { s.view = 0u8 }
+            let board = s.game.board
+            s.anim_old = board
+            s.anim_final = board
+            s.anim_slides.clear()
+            s.anim_merged.clear()
+            s.anim_spawns = occupied_cells(s.game)
+            s.anim_active = true
+            s.anim_elapsed_ms = 0.0f64
+            s.anim_last_us = 0i64
+            s.anim_rev += 1u64
         }
         .KeepGoing => {
             s.game.keep_playing = true
@@ -318,28 +509,48 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: adw.app.Cmds<Msg>)
                 s.theme = THEME_LIGHT
                 save_theme(s.theme)
                 gtk.apply_css(theme_css(s.theme))
+                s.anim_rev += 1u64
                 cmds.set_color_scheme(adw.ColorScheme.ForceLight)
             } else if action == "theme_sepia" {
                 s.theme = THEME_SEPIA
                 save_theme(s.theme)
                 gtk.apply_css(theme_css(s.theme))
+                s.anim_rev += 1u64
                 cmds.set_color_scheme(adw.ColorScheme.ForceLight)
             } else if action == "theme_dark" {
                 s.theme = THEME_DARK
                 save_theme(s.theme)
                 gtk.apply_css(theme_css(s.theme))
+                s.anim_rev += 1u64
                 cmds.set_color_scheme(adw.ColorScheme.ForceDark)
             } else if action == "about" {
                 s.view = 1u8
             }
         }
         .Back => s.view = 0u8
+        .FrameTick { frame_us } => {
+            if s.anim_active {
+                if s.anim_last_us == 0i64 {
+                    s.anim_last_us = frame_us
+                }
+                let delta = frame_us - s.anim_last_us
+                if delta > 0i64 {
+                    s.anim_last_us = frame_us
+                    s.anim_elapsed_ms += delta.to_f64() / 1000.0f64
+                }
+                if s.anim_elapsed_ms >= TOTAL_MS {
+                    finish_anim(mut s)
+                } else {
+                    s.anim_rev += 1u64
+                }
+            }
+        }
         .Noop => ()
     }
 }
 
 pub fn main() -> u8 needs { std.sys.Host } fails { gobject.GError } {
-    provide { gobject.Sys, gtk.Sys, adw.Sys } {
+    provide { gobject.Sys, gtk.Sys, adw.Sys, Tex } {
         let st = State.init()
         let p = palette(st.theme)
         let cfg = adw.app.RunConfig {

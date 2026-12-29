@@ -1,0 +1,48 @@
+/// Slide and pop animation timing, ported from src/board_widget.rs.
+namespace tiles
+
+/// Length of the slide phase, in milliseconds.
+pub const SLIDE_MS: f64 = 110.0f64
+/// Length of the pop phase (merges and spawns), in milliseconds.
+pub const POP_MS: f64 = 190.0f64
+/// Total move animation length, in milliseconds.
+pub const TOTAL_MS: f64 = 300.0f64
+
+const PI: f64 = 3.1415926535897932f64
+
+fn clamp01(t: f64) -> f64 {
+    if t < 0.0f64 { 0.0f64 } else if t > 1.0f64 { 1.0f64 } else { t }
+}
+
+/// Ease-out cubic, for slides and spawn growth.
+pub fn ease(t: f64) -> f64 {
+    let x = clamp01(t)
+    let inv = 1.0f64 - x
+    1.0f64 - inv * inv * inv
+}
+
+/// Slide progress 0..1 for elapsed milliseconds.
+pub fn slide_progress(elapsed_ms: f64) -> f64 {
+    clamp01(elapsed_ms / SLIDE_MS)
+}
+
+/// Pop progress 0..1 for elapsed milliseconds (starts after the slide).
+pub fn pop_progress(elapsed_ms: f64) -> f64 {
+    clamp01((elapsed_ms - SLIDE_MS) / POP_MS)
+}
+
+/// Merged tile pulse: grows by 16 % at mid-pop and settles back.
+pub fn merge_scale(t_pop: f64) -> f64 {
+    1.0f64 + 0.16f64 * std.f64.sin(PI * clamp01(t_pop))
+}
+
+/// Spawned tile scale, never below 5 %.
+pub fn spawn_scale(t_pop: f64) -> f64 {
+    let t = ease(t_pop)
+    if t < 0.05f64 { 0.05f64 } else { t }
+}
+
+/// Spawned tile opacity.
+pub fn spawn_alpha(t_pop: f64) -> f64 {
+    ease(t_pop)
+}
