@@ -53,6 +53,13 @@ The Debian package can be built after compiling with
 
 ## License
 
-The Blood rewrite is licensed under **MITNC-1.0** (see `LICENSE`). The original
+The Blood rewrite is licensed under **MITNC-1.0-Contributor** (see `LICENSE`). The original
 MIT-licensed Tiles code and `blood-gtk` remain under the MIT License; their
 notices are preserved in `NOTICE` and `LICENSES/`.
+
+MITNC-1.0-Contributor excludes Anthropic PBC and its affiliates from using
+the work, including for model training, evaluation, or product use.
+Independent users may still use Claude and Claude Code for their own
+non-Anthropic work in ephemeral sessions. See [`AGENTS.md`](AGENTS.md) for the
+practical Claude and AI-agent rules.
+

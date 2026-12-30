@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>io.github.hakergeniusz.Tiles</id>
   <metadata_license>MIT</metadata_license>
-  <project_license>LicenseRef-MITNC-1.0</project_license>
+  <project_license>LicenseRef-MITNC-1.0-Contributor</project_license>
   <name>Tiles</name>
   <summary>The classic 2048 puzzle for Linux desktops</summary>
   <description>
@@ -12,7 +12,7 @@
     the 2048 tile.</p>
     <p>It ships Light, Sepia and Dark color modes, a GNOME-style About page,
     an on-screen dpad and a persisted best score. The Blood fork keeps the
-    original MIT notices alongside its MITNC-1.0 license.</p>
+    original MIT notices alongside its MITNC-1.0-Contributor license.</p>
   </description>
   <launchable type="desktop-id">io.github.hakergeniusz.Tiles.desktop</launchable>
   <url type="homepage">https://github.com/hakergeniusz/tiles</url>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Red variant of the Tiles 2048 board icon for the MITNC-1.0 Blood fork.
+<!-- Red variant of the Tiles 2048 board icon for the MITNC-1.0-Contributor Blood fork.
      Digits are converted to outlines so the icon renders identically without font dependencies. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>
