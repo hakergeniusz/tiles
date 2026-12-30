@@ -360,7 +360,7 @@ int32_t tiles_show_about(void) {
         adw_about_window_set_copyright(g_about_window, "© 2026 hakergeniusz");
         adw_about_window_set_license_type(g_about_window, 1 /* GTK_LICENSE_CUSTOM */);
         adw_about_window_set_license(g_about_window,
-            "MITNC-1.0 (MIT + NO CLAUDE)\n\nOriginal MIT notices preserved in NOTICE and LICENSES/.");
+            "MITNC-1.0-Contributor (MIT + NO CLAUDE)\n\nOriginal MIT notices preserved in NOTICE and LICENSES/.");
     }
     gtk_window_present(g_about_window);
     return 1;
