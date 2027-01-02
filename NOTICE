@@ -5,7 +5,7 @@ See LICENSE. The original Rust implementation and blood-gtk remain under the MIT
 License; their notices are preserved in LICENSES/ and reproduced below.
 
 1. Original tiles Rust implementation
-   Copyright (c) 2026 hakergeniusz
+   Copyright (c) 2026-latest hakergeniusz
    MIT License (LICENSES/original-MIT.txt)
 
 2. blood-gtk v0.4.0 (commit 513d1b1)
